@@ -94,6 +94,6 @@ Retrovisores: `src/mirrors.js`, uma câmera virada para trás, desenhada quadro 
 
 Noite: estrelas e farol em `src/night.js`. A poça de luz dos postes é um mapa feito em `src/ao.js` (`bakeLamps`). O farol não faz sombra.
 
-A largada é provisória e acompanha o ponto em trabalho (`reset(…)` em `src/main.js`).
+A largada é provisória e acompanha o ponto em trabalho (`reset(…)` em `src/main.js`). Ao recarregar, a moto volta para o último lugar e direção, guardados no `localStorage` do navegador (`PLACE`, em `src/main.js`); para abrir na largada, use `?inicio` no endereço.
 
 Partículas (fumaça, poeira, freada, impacto, respingo, folhas): `src/particles.js`.

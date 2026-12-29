@@ -71,7 +71,14 @@ async function start() {
     if (!r.road.one && Math.cos(h - s.h) < 0) h += Math.PI;
     Object.assign(s, { x: r.x, z: r.z, h, v: 0, steer: 0, slip: 0, sliding: false, free: NaN, vy: 0, air: 0, hop: false });
   };
-  s.h = Math.PI; reset(-880, -221, r => r.n === 'Rua Buarque Macedo'); const traffic = await createStreet({ scene, world, bike }); traffic.clear(s);
+  s.h = Math.PI; reset(-880, -221, r => r.n === 'Rua Buarque Macedo');
+  // Volta para onde a moto estava na última visita (localStorage); ?inicio no endereço ignora e usa a largada. Sem armazenamento ou com valor estragado, também vale a largada
+  const PLACE = 'moto-garibaldi:lugar';
+  if (!ask.has('inicio')) try {
+    const p = JSON.parse(localStorage.getItem(PLACE)), W = world.bounds;
+    if (p && [p.x, p.z, p.h].every(Number.isFinite) && p.x >= W.x0 && p.x <= W.x1 && p.z >= W.z0 && p.z <= W.z1 && !world.wet(p.x, p.z)) Object.assign(s, { x: p.x, z: p.z, h: p.h });
+  } catch { /* segue da largada */ }
+  const traffic = await createStreet({ scene, world, bike }); traffic.clear(s);
 
   const keys = new Set(), MAP = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
   let view = 0;
@@ -94,6 +101,8 @@ async function start() {
     catch (e) { console.warn('Sem som:', e); running = true; }
   };
   addEventListener('keydown', listen); addEventListener('pointerdown', listen);
+  const keep = () => { if (running) try { localStorage.setItem(PLACE, JSON.stringify({ x: s.x, z: s.z, h: s.h })); } catch { /* navegador sem armazenamento */ } }; // só depois de ligar a moto: abrir e fechar não grava a largada
+  addEventListener('pagehide', keep); addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
   addEventListener('visibilitychange', () => audio?.[document.hidden ? 'suspend' : 'resume']());
 
   function step(dt) {
