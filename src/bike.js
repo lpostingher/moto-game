@@ -9,6 +9,15 @@ import { createSuspension, rigSuspension } from './suspension.js';
 export const WHEEL = .345; // raio das rodas (m)
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Y = V(0, 1, 0);
 
+/** Mancha de oclusão de contato: redonda, escura no meio; serve à nossa moto e aos veículos da rua. */
+export function contactMaterial() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(12,16,24,.62)'); gr.addColorStop(.5, 'rgba(12,16,24,.3)'); gr.addColorStop(1, 'rgba(12,16,24,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
+}
+
 /** Moto + piloto a partir das cenas de moto_scrambler.glb e piloto.glb: frente em +z, origem no chão entre as rodas. contact: false nos testes, sem canvas. */
 export function createBike(model, person, { contact: shade = true, maps } = {}) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.add(model);
@@ -28,18 +37,14 @@ export function createBike(model, person, { contact: shade = true, maps } = {}) 
 
   // Oclusão de contato: mancha suave no chão, acompanha a moto
   let contact = null; if (shade) {
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(12,16,24,.62)'); gr.addColorStop(.5, 'rgba(12,16,24,.3)'); gr.addColorStop(1, 'rgba(12,16,24,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    contact = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 }));
+    contact = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.7).rotateX(-Math.PI / 2), contactMaterial());
     contact.position.y = .06; root.add(contact);
   }
 
   const turnTo = V(0, 0, 0), turn = new THREE.Quaternion(), sweep = s => new THREE.Quaternion().setFromAxisAngle(Y, s * .27); // as manoplas apontam um pouco para trás
   const grips = s => ({ p: V(s * .32, .269, .034).applyQuaternion(steer.quaternion).add(steer.position), q: steer.quaternion.clone().multiply(caster).multiply(sweep(s)) });
   return {
-    root, susp, pipe, lamp, dash, mirrors, pilot, rider: pilot.mesh,
+    root, susp, steer, front, back, pipe, lamp, dash, mirrors, pilot, rider: pilot.mesh,
     /** v em m/s, com sinal. Devolve o erro de alcance do piloto (m), usado no teste. */
     update({ steerAngle, lean, spin, v, gas, brake, offroad, dt, rpm = 0, gear = 1, first = false, slide = 0, slip = 0, rear = spin, front: lever = brake, y = 0, pitch = 0, air = 0, bump }) {
       dash.update({ kmh: Math.abs(v) * 3.6, rpm, g: v < -.1 ? 'R' : Math.abs(v) < .3 && !gas ? 'N' : gear, brake: lever, dt });

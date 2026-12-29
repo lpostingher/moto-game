@@ -43,7 +43,7 @@ export function createTraffic(plan, fleet, random) {
         if (c.stuck > 2.5 && Math.abs(c.off - LANES[c.lane]) < .1) { const o = 1 - c.lane; if (lanes[o].every(q => q.s < c.s - c.l - 7 - q.v * 1.7 || q.s > c.s + 9 + c.l) && !(f < 0 && f > -14 && Math.abs(e + LANES[c.lane] - LANES[o]) < 1.6) && !(f > 0 && f < 14 && Math.abs(e - LANES[c.lane] + LANES[o]) < 1.3)) { c.lane = o; c.stuck = 0; } } // parado atrás de alguém: passa para a outra faixa
       });
       for (const c of cars) if (!c.held) {
-        c.v = Math.max(0, c.v + c.a * dt); c.brake = c.a < -.7 || c.v < .3; c.s += c.v * dt; c.spin += c.v * dt / .31; const o = LANES[c.lane] - c.off; c.off += Math.sign(o) * Math.min(Math.abs(o), c.v * .8 * dt, 1.4 * dt); if (c.s > len - 5) hold(c); else place(c);
+        c.v = Math.max(0, c.v + c.a * dt); c.brake = c.a < -.7 || c.v < .3; c.s += c.v * dt; c.spin += c.v * dt; /* metros rodados: cada roda divide pelo próprio raio, em fleet.js */ const o = LANES[c.lane] - c.off; c.off += Math.sign(o) * Math.min(Math.abs(o), c.v * .8 * dt, 1.4 * dt); if (c.s > len - 5) hold(c); else place(c);
       }
     },
   };

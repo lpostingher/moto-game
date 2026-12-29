@@ -82,7 +82,7 @@ Derrapagem (`src/slide.js`, teste em `node tests/slide.test.mjs`): **Espaço** �
 
 Segurar **Q** ou **E** mostra a moto de lado (esquerda ou direita) ou, na câmera do piloto, vira o olhar.
 
-Suspensão: `src/suspension.js`. Mola e amortecedor em cada roda; `SUSP`, no início do arquivo, regula quanto mergulha (`dive`), a rapidez (`hz`), o balanço (`damp`) e o curso (`min`, `max`). O teste é `node tests/suspension.test.mjs`.
+Suspensão: `src/suspension.js`. Mola e amortecedor em cada roda; `SUSP`, no início do arquivo, regula quanto mergulha (`dive`), a rapidez (`hz`), o balanço (`damp`) e o curso (`min`, `max`). O teste é `node tests/suspension.test.mjs`. O trânsito usa a mesma mola: as motos da rua com `SUSP`, os carros com `CAR` (mais mole, e a carroceria rola nas curvas; valores estimados). Quem apoia cada veículo no chão é `settle`, em `src/street.js`; o giro das rodas e o garfo são feitos no shader (`RIG`, em `src/fleet.js`), que também desenha a sombra de contato. Como na nossa moto, no asfalto não há ondulação: a mola responde ao relevo, à freada, à arrancada e à curva.
 
 Prédios e calçadas: `src/lots.js` gira, recua ou apara cada prédio para ficar paralelo à rua e atrás da calçada (as larguras ficam em `walk`) e estende o piso até a parede quando sobra um vão (`aprons`); `src/sidewalk.js` eleva a calçada (`TOP`) e a recorta nas ruas, entradas e trilhos, e dá à moto a altura do piso. O teste é `node tests/lots.test.mjs`. Fim do mapa: barreiras de obra e tela laranja em `src/barrier.js`.
 
