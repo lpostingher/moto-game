@@ -10,6 +10,7 @@ import { CAIRU, buildCairu } from './cairu.js';
 import { RODO, buildRodoviaria } from './rodoviaria.js';
 import { ESTACAO, buildEstacao } from './estacao.js';
 import { POSTO, buildPosto } from './posto.js';
+import { buildVinicola, VINICOLA } from './vinicola.js';
 import { LUNA, buildLuna } from './luna.js';
 import { CASAS, HALF as RUA_HALF, MESA, gradePraca, planCentro } from './centro.js';
 import { PRACA_COR, buildPraca } from './praca.js';
@@ -59,6 +60,7 @@ for (const c of WOOD) SURF[c] = ID.wood;
 for (const c of ['#8fa3ad', '#7d97a6', CAIRU.fascia]) SURF[c] = ID.metal;
 SURF[CAIRU.brick] = ID.brick; SURF[CAIRU.zinc] = ID.metal; for (const c of ['tray', 'pane', 'ledge']) SURF[CAIRU[c]] = ID.smooth; SURF[CAIRU.glass] = ID.shop; SURF[RODO.glass] = SURF[ESTACAO.glass] = ID.window; for (const c of ['tile', 'tile2']) SURF[ESTACAO[c]] = ID.tile; SURF[ESTACAO.curb] = ID.stone; SURF[ESTACAO.pave] = ID.slab; for (const c of ['brown', 'green', 'steel']) SURF[ESTACAO[c]] = ID.smooth; SURF[ESTACAO.door] = ID.wood;
 SURF[POSTO.floor] = ID.asphalt; SURF[POSTO.glass] = ID.shop; for (const c of ['blue', 'green', 'dark', 'steel', 'panel', 'light']) SURF[POSTO[c]] = ID.smooth;
+for (const c of VINICOLA.roof) SURF[c] = ID.metal; for (const c of ['steel', 'door', 'gate', 'dark']) SURF[VINICOLA[c]] = ID.smooth; SURF[VINICOLA.yard] = ID.asphalt;
 SURF[LUNA.roof] = ID.tile; for (const c of ['wood', 'pot']) SURF[LUNA[c]] = ID.smooth;
 for (const c of Object.values(CASAS)) if (c.roof) SURF[c.roof] ??= parseInt(c.roof.slice(1, 3), 16) - parseInt(c.roof.slice(5), 16) > 24 ? ID.tile : ID.metal; // avermelhado: telha; cinza: zinco
 for (const c of ['ouro', 'aco']) SURF[PRACA_COR[c]] = ID.smooth; SURF[PRACA_COR.topo] = ID.grass; SURF[RUA_COR.piso] = ID.checker; for (const c of ['iron', 'bench', 'table', 'pot']) SURF[RUA_COR[c]] = ID.smooth;
@@ -533,6 +535,7 @@ export function buildWorld(map, scene, maps, sky, renderer) {
     if (b.k === 'roof') { canopy(o, Math.max(...ys) + 4.4, '#f4efe2'); return; }
     if (b.sign?.label === 'Rodoviária') return buildRodoviaria({ B, D, H, scene, ribbon, solids, covers, roofs }, p); // a plataforma coberta fica livre para a moto
     if (b.sign?.label === 'Posto SIM') { posto = buildPosto({ B, D, H, scene, ribbon, solids, roofs, heads }, p); return; } // o contorno é o terreno todo: o pátio fica livre
+    if (b.sign?.label === 'Vinícola Garibaldi' && b.k !== 'industrial') return buildVinicola({ B, D, H, scene, flat, solids, heads }, p); // o industrial é o conjunto do outro lado da avenida, ainda genérico
     solids.push(p);
     if (b === cairu) return buildCairu({ B, D, H, scene, prepare, flat, roof, ribbon, solids });
     if (b.casa && !b.casa.luna) return buildCasa({ B, D, H, scene, flat, solids, street: e => { const q = nearRoad(e.m[0] + e.n[0], e.m[1] + e.n[1], 5, walk); if (!q) return false; const v = [q.x - e.m[0], q.z - e.m[1]]; return q.d < walk(q.road) + 2.6 && v[0] * e.n[0] + v[1] * e.n[1] > .3 * Math.hypot(...v); } }, b);
