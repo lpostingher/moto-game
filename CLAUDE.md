@@ -40,7 +40,7 @@ Coordenadas em metros: x = leste, z = sul, y = altura.
 
 ### Pontos da cidade
 
-Cada lugar especial tem seu módulo (`cairu`, `posto`, `luna`, `vinicola`, `praca`, `estacao`, `rodoviaria`), com ferramentas comuns em `parts.js`. O nome vindo do mapa é reconhecido em `PLACES`, em `world.js`, e `building()` chama o construtor (estação e praça são chamadas direto em `buildWorld`). O construtor recebe `B`, `D`, `H` e as listas que precisa preencher:
+Cada lugar especial tem seu módulo (`cairu`, `posto`, `luna`, `vinicola`, `ortafrutti`, `praca`, `estacao`, `rodoviaria`), com ferramentas comuns em `parts.js`. O nome vindo do mapa é reconhecido em `PLACES`, em `world.js`, e `building()` chama o construtor (estação e praça são chamadas direto em `buildWorld`). O construtor recebe `B`, `D`, `H` e as listas que precisa preencher:
 
 - `solids`: contornos com colisão
 - `roofs`: coberturas abertas `{ p, y }`; sem isso, chove embaixo

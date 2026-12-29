@@ -1,4 +1,4 @@
-// node tests/vinicola.test.mjs: o lote ao lado do Ortafruti ainda tem o tamanho para que vinicola.js foi desenhado, e os tanques cabem no pátio sem se encostar
+// node tests/vinicola.test.mjs: o lote ao lado do Ortafrutti ainda tem o tamanho para que vinicola.js foi desenhado, e os tanques cabem no pátio sem se encostar
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';

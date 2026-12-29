@@ -11,6 +11,7 @@ import { RODO, buildRodoviaria } from './rodoviaria.js';
 import { ESTACAO, buildEstacao } from './estacao.js';
 import { POSTO, buildPosto } from './posto.js';
 import { buildVinicola, VINICOLA } from './vinicola.js';
+import { buildOrtafrutti, extremosa, ORTA } from './ortafrutti.js';
 import { LUNA, buildLuna } from './luna.js';
 import { CASAS, HALF as RUA_HALF, MESA, gradePraca, planCentro } from './centro.js';
 import { PRACA_COR, buildPraca } from './praca.js';
@@ -47,7 +48,7 @@ const PLACES = [
   [/^Maria Fumaça/, 'Maria Fumaça', null, true], [/^Praça Martini/, 'Praça Martini & Rossi', null, true], [/^Parque da Barragem/, 'Parque da Barragem', null, true],
   [/^FISUL/, 'FISUL', '#25508f', true], [/^Estação Rodo/, 'Rodoviária', '#2c5c94', true], [/^Praça das Rosas/, 'Praça das Rosas', null, true],
   [/^Tramontina Garibaldi/, 'Tramontina', '#22479b'], [/^Centro Logístico/, 'Tramontina', '#22479b'], [/^EMEF/, 'EMEF Visconde de Cairu', '#2f7d6b'],
-  [/^Panvel/, 'Panvel', '#2465ad'], [/^Mercado Orta/, 'Mercado Ortafruti', '#3b8a3e'], [/^Lojas Certel/, 'Lojas Certel', '#1c6b46'],
+  [/^Panvel/, 'Panvel', '#2465ad'], [/^Mercado Orta/, 'Mercado Ortafrutti', '#3b8a3e'], [/^Lojas Certel/, 'Lojas Certel', '#1c6b46'],
   [/^Clube 31/, 'Clube 31 de Outubro', '#7a2f2f'], [/^Posto SIM/, 'Posto SIM', '#004f9f'], [/^Café Luna Park/, 'Café Luna Park', '#957765', true], [/^Centro Histórico/, 'Centro Histórico', null, true],
 ];
 
@@ -61,6 +62,7 @@ for (const c of ['#8fa3ad', '#7d97a6', CAIRU.fascia]) SURF[c] = ID.metal;
 SURF[CAIRU.brick] = ID.brick; SURF[CAIRU.zinc] = ID.metal; for (const c of ['tray', 'pane', 'ledge']) SURF[CAIRU[c]] = ID.smooth; SURF[CAIRU.glass] = ID.shop; SURF[RODO.glass] = SURF[ESTACAO.glass] = ID.window; for (const c of ['tile', 'tile2']) SURF[ESTACAO[c]] = ID.tile; SURF[ESTACAO.curb] = ID.stone; SURF[ESTACAO.pave] = ID.slab; for (const c of ['brown', 'green', 'steel']) SURF[ESTACAO[c]] = ID.smooth; SURF[ESTACAO.door] = ID.wood;
 SURF[POSTO.floor] = ID.asphalt; SURF[POSTO.glass] = ID.shop; for (const c of ['blue', 'green', 'dark', 'steel', 'panel', 'light']) SURF[POSTO[c]] = ID.smooth;
 for (const c of VINICOLA.roof) SURF[c] = ID.metal; for (const c of ['steel', 'door', 'gate', 'dark']) SURF[VINICOLA[c]] = ID.smooth; SURF[VINICOLA.yard] = ID.asphalt;
+SURF[ORTA.brick] = ID.brick; SURF[ORTA.glass] = ID.shop; SURF[ORTA.roof] = ID.metal; for (const c of ['floor', 'patio']) SURF[ORTA[c]] = ID.asphalt; for (const c of ['wine', 'fascia', 'soffit', 'frame', 'cap', 'steel']) SURF[ORTA[c]] = ID.smooth;
 SURF[LUNA.roof] = ID.tile; for (const c of ['wood', 'pot']) SURF[LUNA[c]] = ID.smooth;
 for (const c of Object.values(CASAS)) if (c.roof) SURF[c.roof] ??= parseInt(c.roof.slice(1, 3), 16) - parseInt(c.roof.slice(5), 16) > 24 ? ID.tile : ID.metal; // avermelhado: telha; cinza: zinco
 for (const c of ['ouro', 'aco']) SURF[PRACA_COR[c]] = ID.smooth; SURF[PRACA_COR.topo] = ID.grass; SURF[RUA_COR.piso] = ID.checker; for (const c of ['iron', 'bench', 'table', 'pot']) SURF[RUA_COR[c]] = ID.smooth;
@@ -289,7 +291,7 @@ export function buildWorld(map, scene, maps, sky, renderer) {
   const H = heightFn(map), X1 = map.x0 + (map.nx - 1) * map.cell, Z1 = map.z0 + (map.nz - 1) * map.cell;
   const bounds = { x0: map.x0 + 6, x1: X1 - 6, z0: map.z0 + 6, z1: Z1 - 6 };
   const inMap = (x, z) => x > map.x0 && x < X1 && z > map.z0 && z < Z1;
-  const solids = [], covers = [], roofs = [], trees = [], landmarks = [], heads = []; // heads: lâmpadas dos postes [x, z]; roofs: coberturas abertas { p, y } onde não chove
+  const solids = [], covers = [], roofs = [], trees = [], landmarks = [], heads = [], yardCars = []; // heads: lâmpadas dos postes [x, z]; roofs: coberturas abertas { p, y } onde não chove
   const std = (kind, o) => noisy(new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), kind, maps);
   const B = new Batch(), D = new Batch(), details = [], pavement = [], layers = [0, 1, 2, 3, 4, 5].map(() => new Batch()), OFF = [.06, .1, .13, .16, .2, TOP + .02], pave = createSidewalk(nearRoad); // 5: canteiro central
   const G = (x, z, o = 0) => [x, H(x, z) + o, z];
@@ -306,6 +308,7 @@ export function buildWorld(map, scene, maps, sky, renderer) {
   sidewalks(); if (centro) buildMobilia({ B, D, H, solids, heads, free: (x, z) => !pave.open(x, z) && !(nearRoad(x, z, 1)?.d < .05) && !collides(x, z) }, centro);
   if (centro?.praca) buildPraca({ B, D, H, scene, solids, roofs, heads, trees, flat, piso: (q, color) => { for (let i = 2; i < q.length; i++) layers[5].tri(G(...q[0], OFF[5]), G(...q[i - 1], OFF[5]), G(...q[i], OFF[5]), color, [0, 1, 0]); } }, centro.praca);
   const parked = parkCars(plan, { nearRoad, open: (x, z) => pave.open(x, z), free: (x, z) => !wet(x, z) && !collides(x, z), random: rng(2024), models: Object.entries(MODELS).map(([name, m]) => ({ name, ...m })) });
+  for (const c of yardCars) parked.push({ ...c, l: MODELS[c.model].l, wide: MODELS[c.model].wide });
   buildBarriers({ B, D, H, scene, bounds, roads: map.roads, solids, floor: (x, z) => pave.height(x, z), free: (x, z) => !wet(x, z) && !lakes.some(a => inside(x, z, a.p)) && !solids.some(p => inside(x, z, p)) });
   greenery();
 
@@ -535,6 +538,7 @@ export function buildWorld(map, scene, maps, sky, renderer) {
     if (b.k === 'roof') { canopy(o, Math.max(...ys) + 4.4, '#f4efe2'); return; }
     if (b.sign?.label === 'Rodoviária') return buildRodoviaria({ B, D, H, scene, ribbon, solids, covers, roofs }, p); // a plataforma coberta fica livre para a moto
     if (b.sign?.label === 'Posto SIM') { posto = buildPosto({ B, D, H, scene, ribbon, solids, roofs, heads }, p); return; } // o contorno é o terreno todo: o pátio fica livre
+    if (b.sign?.label === 'Mercado Ortafrutti') { yardCars.push(...buildOrtafrutti({ B, D, H, scene, ribbon, solids, roofs, heads, trees }, p)); return; }
     if (b.sign?.label === 'Vinícola Garibaldi' && b.k !== 'industrial') return buildVinicola({ B, D, H, scene, flat, solids, heads }, p); // o industrial é o conjunto do outro lado da avenida, ainda genérico
     solids.push(p);
     if (b === cairu) return buildCairu({ B, D, H, scene, prepare, flat, roof, ribbon, solids });
@@ -699,6 +703,6 @@ export function buildWorld(map, scene, maps, sky, renderer) {
     const palm = mergeGeometries([cyl(.15, .26, 6.9, 3.4, '#9a8468', 9), ...Array.from({ length: 13 }, (_, i) => frond(i * 2.4))]);
     // Hortênsia: moita com bolas de flor azuis
     const [bush, bush2] = [1, 0].map(fine => mergeGeometries([tint(new THREE.IcosahedronGeometry(1, 1).scale(1, .75, 1).translate(0, .5, 0), '#4c8c40'), ...Array.from({ length: 13 }, (_, i) => { const y = 1 - i / 14, a = i * 2.4, q = Math.sqrt(1 - y * y); return tint(new THREE.IcosahedronGeometry(.27, fine).translate(Math.cos(a) * q * .92, .5 + y * .72, Math.sin(a) * q * .92), ['#7d9fe6', '#94b4f0', '#8f8fe0'][i % 3]); })]));
-    forest = createForest({ scene, renderer, trees, H, random: r, leaf: o => std('leaf', o), kinds: [[round, round2], [arau, arau], [palm, palm], [bush, bush2]].map(([full, simple]) => ({ full, simple })) });
+    forest = createForest({ scene, renderer, trees, H, random: r, leaf: o => std('leaf', o), kinds: [[round, round2], [arau, arau], [palm, palm], [bush, bush2], [2, 0].map(q => mergeGeometries(extremosa({ blob, cyl }, q)))].map(([full, simple]) => ({ full, simple })) });
   }
 }

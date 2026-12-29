@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { wallKit } from './parts.js';
 
-// Cooperativa Vinícola Garibaldi, os pavilhões ao lado do Mercado Ortafruti (entre a avenida e a Rua Vicente Faraon). O conjunto principal, do outro lado da avenida, não é este.
+// Cooperativa Vinícola Garibaldi, os pavilhões ao lado do Mercado Ortafrutti (entre a avenida e a Rua Vicente Faraon). O conjunto principal, do outro lado da avenida, não é este.
 // Modelo próprio, olhando a vista aérea do site da vinícola, tirada do sudoeste (nenhuma foto entra no jogo).
 // Da foto: dois telhados em arco lado a lado, manchados pelo tempo; o de leste vai de rua a rua, o de oeste para no meio e dá lugar ao pátio murado com três filas de seis tanques de inox
 // ligadas por passarelas; paredes brancas com janelinhas no alto, portão cinza no muro de trás e janela escura no oitão sul.
-// Do mapa: o contorno. Deduzido: a frente para a avenida (portões, janelas e letreiro, que a foto não mostra), a parede do lado do Ortafruti e as medidas.
+// Do mapa: o contorno. Deduzido: a frente para a avenida (portões, janelas e letreiro, que a foto não mostra), a parede do lado do Ortafrutti e as medidas.
 export const VINICOLA = { wall: '#ece9e2', cap: '#cdbfa6', roof: ['#bfb7aa', '#b5ada1', '#aaa297', '#9f978d', '#948c83', '#898279'], rim: '#5b554f', dark: '#30363a', gate: '#99968f', door: '#7e868a', steel: '#b9bfc1', yard: '#a7a197', wine: '#6d1f35' };
 const C = VINICOLA, W = 47, L = 71, MID = 23.4, SPLIT = 37, RISE = 5.4; // m: largura e fundo do lote; divisa dos arcos; onde o arco de oeste acaba; altura do arco
 export const TANK = { r: 2.2, h: 8.8, cone: .85 };
