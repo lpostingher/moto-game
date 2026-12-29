@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { wallKit } from './parts.js';
 
-// Cooperativa Vinícola Garibaldi, os pavilhões ao lado do Mercado Ortafrutti (entre a avenida e a Rua Vicente Faraon). O conjunto principal, do outro lado da avenida, não é este.
+// Cooperativa Vinícola Garibaldi, os pavilhões ao lado do Mercado Ortafrutti (entre a avenida e a Rua Vicente Faraon). O conjunto principal, do outro lado da avenida, está em enoturismo.js e cantina.js.
 // Modelo próprio, olhando a vista aérea do site da vinícola, tirada do sudoeste (nenhuma foto entra no jogo).
 // Da foto: dois telhados em arco lado a lado, manchados pelo tempo; o de leste vai de rua a rua, o de oeste para no meio e dá lugar ao pátio murado com três filas de seis tanques de inox
 // ligadas por passarelas; paredes brancas com janelinhas no alto, portão cinza no muro de trás e janela escura no oitão sul.

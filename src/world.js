@@ -12,6 +12,7 @@ import { ESTACAO, buildEstacao } from './estacao.js';
 import { POSTO, buildPosto } from './posto.js';
 import { buildVinicola, VINICOLA } from './vinicola.js';
 import { buildOrtafrutti, extremosa, ORTA } from './ortafrutti.js';
+import { CANTINA, buildCantina } from './cantina.js';
 import { ENO, buildEnoturismo } from './enoturismo.js';
 import { buildTemplo, isTemplo } from './templo.js';
 import { LUNA, buildLuna } from './luna.js';
@@ -65,6 +66,7 @@ SURF[CAIRU.brick] = ID.brick; SURF[CAIRU.zinc] = ID.metal; for (const c of ['tra
 SURF[POSTO.floor] = ID.asphalt; SURF[POSTO.glass] = ID.shop; for (const c of ['blue', 'green', 'dark', 'steel', 'panel', 'light']) SURF[POSTO[c]] = ID.smooth;
 for (const c of VINICOLA.roof) SURF[c] = ID.metal; for (const c of ['steel', 'door', 'gate', 'dark']) SURF[VINICOLA[c]] = ID.smooth; SURF[VINICOLA.yard] = ID.asphalt;
 SURF[ORTA.brick] = ID.brick; SURF[ORTA.glass] = ID.shop; SURF[ORTA.roof] = ID.metal; for (const c of ['floor', 'patio']) SURF[ORTA[c]] = ID.asphalt; for (const c of ['wine', 'fascia', 'soffit', 'frame', 'cap', 'steel']) SURF[ORTA[c]] = ID.smooth;
+for (const c of ['sheet', 'sheet2', 'strip', 'roof', 'zinc']) SURF[CANTINA[c]] = ID.metal; SURF[CANTINA.brown] = ID.tile; for (const c of ['dark', 'gate']) SURF[CANTINA[c]] = ID.smooth;
 SURF[ENO.brick] = ID.brick; SURF[ENO.tile] = ID.tile; for (const c of ENO.rock) SURF[c] = ID.stone; SURF[ENO.pave] = ID.slab; SURF[ENO.sheet] = ID.metal; for (const c of ['black', 'gate', 'board']) SURF[ENO[c]] = ID.smooth;
 SURF[LUNA.roof] = ID.tile; for (const c of ['wood', 'pot']) SURF[LUNA[c]] = ID.smooth;
 for (const c of Object.values(CASAS)) if (c.roof) SURF[c.roof] ??= parseInt(c.roof.slice(1, 3), 16) - parseInt(c.roof.slice(5), 16) > 24 ? ID.tile : ID.metal; // avermelhado: telha; cinza: zinco
@@ -543,9 +545,10 @@ export function buildWorld(map, scene, maps, sky, renderer) {
     if (b.sign?.label === 'Rodoviária') return buildRodoviaria({ B, D, H, scene, ribbon, solids, covers, roofs }, p); // a plataforma coberta fica livre para a moto
     if (b.sign?.label === 'Posto SIM') { posto = buildPosto({ B, D, H, scene, ribbon, solids, roofs, heads }, p); return; } // o contorno é o terreno todo: o pátio fica livre
     if (b.sign?.label === 'Mercado Ortafrutti') { yardCars.push(...buildOrtafrutti({ B, D, H, scene, ribbon, solids, roofs, heads, trees }, p)); return; }
+    if (cellar && b.k === 'industrial' && /^Cooperativa Vinícola Garibaldi/.test(b.n)) return buildCantina({ B, D, H, scene, ribbon, solids, heads, trees }, cellar);
     if (b.k === 'enoturismo') return buildEnoturismo({ B, D, H, scene, ribbon, solids, roofs, heads, trees }, cellar);
     if (isTemplo(b)) return buildTemplo({ B, D, H, scene, ribbon, solids, roofs, heads }, p);
-    if (b.sign?.label === 'Vinícola Garibaldi' && b.k !== 'industrial') return buildVinicola({ B, D, H, scene, flat, solids, heads }, p); // o industrial é o conjunto do outro lado da avenida, ainda genérico
+    if (b.sign?.label === 'Vinícola Garibaldi' && b.k !== 'industrial') return buildVinicola({ B, D, H, scene, flat, solids, heads }, p); // o industrial é o conjunto do outro lado da avenida: ver buildCantina
     solids.push(p);
     if (b === cairu) return buildCairu({ B, D, H, scene, prepare, flat, roof, ribbon, solids });
     if (b.casa && !b.casa.luna) return buildCasa({ B, D, H, scene, flat, solids, street: e => { const q = nearRoad(e.m[0] + e.n[0], e.m[1] + e.n[1], 5, walk); if (!q) return false; const v = [q.x - e.m[0], q.z - e.m[1]]; return q.d < walk(q.road) + 2.6 && v[0] * e.n[0] + v[1] * e.n[1] > .3 * Math.hypot(...v); } }, b);

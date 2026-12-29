@@ -5,7 +5,7 @@ import { RODO } from './rodoviaria.js';
 // Vinícola Garibaldi, a parte baixa de frente para a avenida (Av. Independência, 845): Complexo Enoturístico e Garibaldi Wine Bar, reformados em 2023. Modelo próprio; nenhuma foto entra no jogo.
 // Da imagem do projeto de reforma (Vanja Hertcert Arquitetura, 2022): o corpo comprido ocre com telhado de barro, a posição das janelas de caixilho preto, os dois muros de pedra, a marquise fina e, na lateral, toldos e portão com janela em cima.
 // Da foto do Wine Bar (Augusto Tomasi, 2023): tijolo claro, pilastra ocre, porta de vidro, cobertura de aço com telha ondulada, letreiro na vertical, totem, muro e pilares de pedra, pérgula ao lado e calçada de laje. Quando os dois diferem na cor, vale a foto.
-// Do mapa: o contorno. Deduzido: medidas, em que trecho da frente fica o Wine Bar, a ponta leste e o que há atrás dos muros. O conjunto alto, atrás, ainda é genérico.
+// Do mapa: o contorno. Deduzido: medidas, em que trecho da frente fica o Wine Bar, a ponta leste e o que há atrás dos muros. O conjunto alto, atrás, está em cantina.js.
 export const ENO = { wall: '#ecb67c', trim: '#d39657', brick: '#edcaac', tile: '#b05f45', black: '#22262a', glass: RODO.glass, sheet: '#aeb3b5', rock: ['#b39a86', '#a58874', '#bda793'], awning: '#d8c9a3', pave: '#cfc4b0', gate: '#4a3c33', board: '#eceff0' };
 const C = ENO;
 /** Corpos: s0..s1 = m ao longo da frente, a partir da esquina oeste; t = m para a rua (negativo: para dentro); eave = beiral acima do ponto mais alto do piso. */
