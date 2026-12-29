@@ -12,6 +12,7 @@ import { ESTACAO, buildEstacao } from './estacao.js';
 import { POSTO, buildPosto } from './posto.js';
 import { buildVinicola, VINICOLA } from './vinicola.js';
 import { buildOrtafrutti, extremosa, ORTA } from './ortafrutti.js';
+import { ENO, buildEnoturismo } from './enoturismo.js';
 import { buildTemplo, isTemplo } from './templo.js';
 import { LUNA, buildLuna } from './luna.js';
 import { CASAS, HALF as RUA_HALF, MESA, gradePraca, planCentro } from './centro.js';
@@ -20,7 +21,7 @@ import { RUA_COR, buildCasa, buildMobilia } from './casario.js';
 import { gradeYard } from './patio.js';
 import { gradeRoads } from './grade.js';
 import { createVerge } from './verge.js';
-import { alignLots, aprons, clearMill, clearPosto, intrusion, walk, widenAvenue } from './lots.js';
+import { alignLots, aprons, clearMill, clearPosto, intrusion, splitVinicola, walk, widenAvenue } from './lots.js';
 import { createSidewalk, ROAD, TOP } from './sidewalk.js';
 import { planAvenue, parkCars, outline, HALF, LANES, PARK, PATH } from './avenue.js';
 import { MODELS } from './fleet.js';
@@ -64,6 +65,7 @@ SURF[CAIRU.brick] = ID.brick; SURF[CAIRU.zinc] = ID.metal; for (const c of ['tra
 SURF[POSTO.floor] = ID.asphalt; SURF[POSTO.glass] = ID.shop; for (const c of ['blue', 'green', 'dark', 'steel', 'panel', 'light']) SURF[POSTO[c]] = ID.smooth;
 for (const c of VINICOLA.roof) SURF[c] = ID.metal; for (const c of ['steel', 'door', 'gate', 'dark']) SURF[VINICOLA[c]] = ID.smooth; SURF[VINICOLA.yard] = ID.asphalt;
 SURF[ORTA.brick] = ID.brick; SURF[ORTA.glass] = ID.shop; SURF[ORTA.roof] = ID.metal; for (const c of ['floor', 'patio']) SURF[ORTA[c]] = ID.asphalt; for (const c of ['wine', 'fascia', 'soffit', 'frame', 'cap', 'steel']) SURF[ORTA[c]] = ID.smooth;
+SURF[ENO.brick] = ID.brick; SURF[ENO.tile] = ID.tile; for (const c of ENO.rock) SURF[c] = ID.stone; SURF[ENO.pave] = ID.slab; SURF[ENO.sheet] = ID.metal; for (const c of ['black', 'gate', 'board']) SURF[ENO[c]] = ID.smooth;
 SURF[LUNA.roof] = ID.tile; for (const c of ['wood', 'pot']) SURF[LUNA[c]] = ID.smooth;
 for (const c of Object.values(CASAS)) if (c.roof) SURF[c.roof] ??= parseInt(c.roof.slice(1, 3), 16) - parseInt(c.roof.slice(5), 16) > 24 ? ID.tile : ID.metal; // avermelhado: telha; cinza: zinco
 for (const c of ['ouro', 'aco']) SURF[PRACA_COR[c]] = ID.smooth; SURF[PRACA_COR.topo] = ID.grass; SURF[RUA_COR.piso] = ID.checker; for (const c of ['iron', 'bench', 'table', 'pot']) SURF[RUA_COR[c]] = ID.smooth;
@@ -283,6 +285,7 @@ export function buildWorld(map, scene, maps, sky, renderer) {
   clearMill(map); clearPosto(map); widenAvenue(map, AV); gradeRoads(map, yard, AV); gradePraca(map);
   const centro = planCentro(map); // casas da Rua Buarque de Macedo
   alignLots(map, b => b.casa || /^Cooperativa Agrícola Cair/.test(b.n) || yard?.has(...b.p[0])); // a Cairú e a estação têm modelo próprio, já no lugar
+  const cellar = splitVinicola(map); // a frente baixa da vinícola vira um prédio à parte
   sunU.uSunDir.value = sky.sun; aoU.uGlowMap.value = glowMaps(maps.anisotropy);
   const nearRoad = roadFinder(map.roads), lakes = map.areas.filter(a => a.k === 'water');
   // Aterro: rua, trilha ou trilho que atravessa a água fica seco
@@ -540,6 +543,7 @@ export function buildWorld(map, scene, maps, sky, renderer) {
     if (b.sign?.label === 'Rodoviária') return buildRodoviaria({ B, D, H, scene, ribbon, solids, covers, roofs }, p); // a plataforma coberta fica livre para a moto
     if (b.sign?.label === 'Posto SIM') { posto = buildPosto({ B, D, H, scene, ribbon, solids, roofs, heads }, p); return; } // o contorno é o terreno todo: o pátio fica livre
     if (b.sign?.label === 'Mercado Ortafrutti') { yardCars.push(...buildOrtafrutti({ B, D, H, scene, ribbon, solids, roofs, heads, trees }, p)); return; }
+    if (b.k === 'enoturismo') return buildEnoturismo({ B, D, H, scene, ribbon, solids, roofs, heads, trees }, cellar);
     if (isTemplo(b)) return buildTemplo({ B, D, H, scene, ribbon, solids, roofs, heads }, p);
     if (b.sign?.label === 'Vinícola Garibaldi' && b.k !== 'industrial') return buildVinicola({ B, D, H, scene, flat, solids, heads }, p); // o industrial é o conjunto do outro lado da avenida, ainda genérico
     solids.push(p);

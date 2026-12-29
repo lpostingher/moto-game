@@ -90,3 +90,13 @@ export function alignLots(map, skip = () => false) {
   }
   return stat; // nenhum prédio sai da lista: o índice dele é a semente da aparência
 }
+
+/** Separa a parte baixa da Vinícola Garibaldi, de frente para a avenida, do conjunto alto atrás dela: no mapa os dois são um contorno só. Devolve { o: canto sudoeste, u: direção da fachada }, ou null. */
+export function splitVinicola(map) {
+  const b = map.buildings.find(b => /^Cooperativa Vinícola Garibaldi/.test(b.n) && b.k === 'industrial'); if (!b) return null;
+  const p = b.p, n = p.length, low = q => q[1] > -10 && q[0] < 54, i0 = p.findIndex((q, i) => low(q) && !low(p[(i + n - 1) % n]) && q[0] < -60); if (i0 < 0) return null;
+  const run = []; let i = i0; while (low(p[i % n]) && run.length < n) run.push(p[i++ % n]);
+  const o = run[0], l = Math.hypot(run[1][0] - o[0], run[1][1] - o[1]), u = [(run[1][0] - o[0]) / l, (run[1][1] - o[1]) / l], back = [o[0] + u[1] * 19, o[1] - u[0] * 19];
+  const rest = []; while (rest.length < n - run.length) rest.push(p[i++ % n]);
+  b.p = [...rest, back]; map.buildings.push({ n: '', k: 'enoturismo', p: [...run, rest[0], back] }); return { o, u };
+}

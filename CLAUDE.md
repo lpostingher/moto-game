@@ -29,7 +29,7 @@ Coordenadas em metros: x = leste, z = sul, y = altura.
 
 ### Ordem de montagem do mundo
 
-`buildWorld` altera `map` no próprio lugar, e cada passo depende do anterior: `gradeYard` → `clearMill`, `clearPosto`, `widenAvenue` → `gradeRoads` → `gradePraca` → `planCentro` → `alignLots`. Só depois vêm relevo, ruas, prédios, calçadas e vegetação. Correções de relevo e de ruas entram aqui, não em `data/map.json`, que é gerado. Os testes de mapa repetem parte dessa sequência: se ela mudar, confira-os.
+`buildWorld` altera `map` no próprio lugar, e cada passo depende do anterior: `gradeYard` → `clearMill`, `clearPosto`, `widenAvenue` → `gradeRoads` → `gradePraca` → `planCentro` → `alignLots` → `splitVinicola`. Só depois vêm relevo, ruas, prédios, calçadas e vegetação. Correções de relevo e de ruas entram aqui, não em `data/map.json`, que é gerado. Os testes de mapa repetem parte dessa sequência: se ela mudar, confira-os.
 
 ### Geometria
 
@@ -40,7 +40,7 @@ Coordenadas em metros: x = leste, z = sul, y = altura.
 
 ### Pontos da cidade
 
-Cada lugar especial tem seu módulo (`cairu`, `posto`, `luna`, `vinicola`, `ortafrutti`, `templo`, `praca`, `estacao`, `rodoviaria`), com ferramentas comuns em `parts.js`. O nome vindo do mapa é reconhecido em `PLACES`, em `world.js`, e `building()` chama o construtor (estação e praça são chamadas direto em `buildWorld`). O construtor recebe `B`, `D`, `H` e as listas que precisa preencher:
+Cada lugar especial tem seu módulo (`cairu`, `posto`, `luna`, `vinicola`, `ortafrutti`, `templo`, `enoturismo`, `praca`, `estacao`, `rodoviaria`), com ferramentas comuns em `parts.js`. O nome vindo do mapa é reconhecido em `PLACES`, em `world.js`, e `building()` chama o construtor (estação e praça são chamadas direto em `buildWorld`). O construtor recebe `B`, `D`, `H` e as listas que precisa preencher:
 
 - `solids`: contornos com colisão
 - `roofs`: coberturas abertas `{ p, y }`; sem isso, chove embaixo
