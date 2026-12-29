@@ -12,6 +12,7 @@ import { ESTACAO, buildEstacao } from './estacao.js';
 import { POSTO, buildPosto } from './posto.js';
 import { buildVinicola, VINICOLA } from './vinicola.js';
 import { buildOrtafrutti, extremosa, ORTA } from './ortafrutti.js';
+import { buildTemplo, isTemplo } from './templo.js';
 import { LUNA, buildLuna } from './luna.js';
 import { CASAS, HALF as RUA_HALF, MESA, gradePraca, planCentro } from './centro.js';
 import { PRACA_COR, buildPraca } from './praca.js';
@@ -539,6 +540,7 @@ export function buildWorld(map, scene, maps, sky, renderer) {
     if (b.sign?.label === 'Rodoviária') return buildRodoviaria({ B, D, H, scene, ribbon, solids, covers, roofs }, p); // a plataforma coberta fica livre para a moto
     if (b.sign?.label === 'Posto SIM') { posto = buildPosto({ B, D, H, scene, ribbon, solids, roofs, heads }, p); return; } // o contorno é o terreno todo: o pátio fica livre
     if (b.sign?.label === 'Mercado Ortafrutti') { yardCars.push(...buildOrtafrutti({ B, D, H, scene, ribbon, solids, roofs, heads, trees }, p)); return; }
+    if (isTemplo(b)) return buildTemplo({ B, D, H, scene, ribbon, solids, roofs, heads }, p);
     if (b.sign?.label === 'Vinícola Garibaldi' && b.k !== 'industrial') return buildVinicola({ B, D, H, scene, flat, solids, heads }, p); // o industrial é o conjunto do outro lado da avenida, ainda genérico
     solids.push(p);
     if (b === cairu) return buildCairu({ B, D, H, scene, prepare, flat, roof, ribbon, solids });
